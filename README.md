@@ -43,6 +43,22 @@ Network inspection connects only to validated public IPs on ports 80 and 443, re
 
 ## Train and test
 
+Clone the repository, create the environment using the local setup above, then
+download the URL dataset into the project root. The raw dataset is intentionally
+not committed to this application repository.
+
+```bash
+git clone https://github.com/vijaihariharan31/phishlens.git
+cd phishlens
+curl -L --fail -o urls.json https://huggingface.co/datasets/ealvaradob/phishing-dataset/resolve/55caf9af01ae498d68ff44886ff69a4b165eb54b/urls.json
+shasum -a 256 urls.json
+```
+
+Expected dataset SHA256:
+`32cfba42892c915b041a3f0ca6ffd0f484b2590c4c2ca91b13d3ea1330b2c9bd`.
+Verify this before training. If the hash differs, do not claim reproduction of
+the recorded dataset results.
+
 ```bash
 pip install -r requirements-training.txt
 python -m pytest -q
@@ -53,6 +69,12 @@ python -m src.predict "https://example.com"
 ```
 
 Training audits `urls.json`, removes duplicate and malformed records, groups registered domains into separate splits, and compares logistic regression with XGBoost. Maximum training is 1,500 boosting rounds with 60 rounds of early-stopping patience. Calibration uses validation data, which was also used for early stopping; use fresh data for final deployment calibration.
+
+These steps recreate the training workflow, not a bit-for-bit identical model.
+The saved model was trained with Python 3.14.6, XGBoost 3.4.1, and scikit-learn
+1.9.1, as recorded in `dataset_manifest.json`. The deployment dependencies use
+XGBoost 3.0.2. Library versions and platform differences can change retraining
+results. The known homepage bias has not been corrected by this workflow.
 
 The recorded full-data test contains 108,747 URLs: accuracy 93.24%, phishing precision 94.88%, recall 90.93%, and false-positive rate 4.60%. These are dataset-specific results. Metrics and provenance are retained in `artifacts/url_model/`.
 
