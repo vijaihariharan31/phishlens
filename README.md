@@ -43,6 +43,72 @@ Network inspection connects only to validated public IPs on ports 80 and 443, re
 
 ## Train and test
 
+### Complete training procedure
+
+1. Install Python 3.12 and Git. On macOS with Homebrew:
+
+   ```bash
+   brew install python@3.12 git libomp
+   ```
+
+2. Clone the project and create an isolated environment:
+
+   ```bash
+   git clone https://github.com/vijaihariharan31/phishlens.git
+   cd phishlens
+   python3.12 -m venv .venv
+   source .venv/bin/activate
+   python -m pip install --upgrade pip
+   python -m pip install -r requirements-training.txt
+   python -c "import xgboost, sklearn; print(xgboost.__version__, sklearn.__version__)"
+   ```
+
+3. Download and verify the dataset:
+
+   ```bash
+   curl -L --fail -o urls.json https://huggingface.co/datasets/ealvaradob/phishing-dataset/resolve/55caf9af01ae498d68ff44886ff69a4b165eb54b/urls.json
+   shasum -a 256 urls.json
+   ```
+
+   Expected SHA256: `32cfba42892c915b041a3f0ca6ffd0f484b2590c4c2ca91b13d3ea1330b2c9bd`.
+
+4. Run tests and a small training check:
+
+   ```bash
+   python -m pytest -q
+   python -m src.train_url_model --limit 50000 --output artifacts/url_model_smoke
+   python -m json.tool artifacts/url_model_smoke/training_metrics.json
+   ```
+
+5. Train on the complete dataset. This replaces the saved model and training
+   outputs under `artifacts/url_model`; retain a copy first if needed.
+
+   ```bash
+   python -m src.train_url_model --output artifacts/url_model
+   python -m json.tool artifacts/url_model/training_metrics.json
+   ```
+
+6. Fit the optional CLI calibration and predict a URL:
+
+   ```bash
+   python -m src.calibrate
+   python -m src.predict "https://example.com"
+   ```
+
+   Review the calibration report; calibration is not guaranteed to improve
+   performance. The web API uses raw model scores, not this CLI calibrator.
+
+7. Start the dashboard with the saved model:
+
+   ```bash
+   python -m uvicorn src.app:app --host 127.0.0.1 --port 8000 --reload
+   ```
+
+   Open http://127.0.0.1:8000. Press Ctrl+C to stop the server. In a new terminal,
+   run `source .venv/bin/activate` again before using Python commands.
+
+### Dataset provenance and reproducibility
+
 Clone the repository, create the environment using the local setup above, then
 download the URL dataset into the project root. The raw dataset is intentionally
 not committed to this application repository.
