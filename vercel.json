@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "index.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{.venv/**,tests/**,**/__pycache__/**,urls.json,webs.json,texts.json,combined_full.json,combined_reduced.json,artifacts/url_model_smoke/**,artifacts/url_model/*.joblib}"
+    }
+  }
+}

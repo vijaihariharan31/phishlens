@@ -1,0 +1,12 @@
+.git
+.venv
+.pytest_cache
+tests
+urls.json
+webs.json
+texts.json
+combined_full.json
+combined_reduced.json
+artifacts/url_model_smoke
+artifacts/url_model/*.joblib
+**/__pycache__

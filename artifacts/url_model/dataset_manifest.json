@@ -1,0 +1,40 @@
+{
+  "created_at": "2026-12-01T16:44:32.558920+00:00",
+  "dataset": "urls.json",
+  "dataset_sha256": "32cfba42892c915b041a3f0ca6ffd0f484b2590c4c2ca91b13d3ea1330b2c9bd",
+  "limit": null,
+  "seed": 42,
+  "audit": {
+    "input_rows": 835697,
+    "accepted_unique_rows": 821377,
+    "removed_duplicate_rows": 14298,
+    "conflicting_unique_urls": 0,
+    "rejected": {
+      "malformed_url": 18,
+      "missing_domain": 22
+    },
+    "class_counts": {
+      "0": 435195,
+      "1": 386182
+    },
+    "unique_registered_domains": 330500,
+    "splits": {
+      "test": {
+        "count": 108747,
+        "mean": 0.48371909110136374
+      },
+      "train": {
+        "count": 603593,
+        "mean": 0.4619752051465143
+      },
+      "validation": {
+        "count": 109037,
+        "mean": 0.5019763933343727
+      }
+    }
+  },
+  "python": "3.14.6",
+  "scikit_learn": "1.9.1",
+  "xgboost": "3.4.1",
+  "best_iteration": 1106
+}
